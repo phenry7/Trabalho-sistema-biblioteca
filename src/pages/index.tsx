@@ -1,30 +1,32 @@
-import Image from "next/image";
-import { Geist, Geist_Mono } from "next/font/google";
-import { useEffect } from "react";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+import { useEffect, useState } from "react";
 
 export default function Home() {
+  const [livros, setLivros] = useState<any[]>([]);
+
+  async function carregarLivros() {
+    const res = await fetch("/api/livros");
+    const data = await res.json();
+    setLivros(data);
+  }
 
   useEffect(() => {
-    async function buscaLivro() {
-      const response = await fetch('http://localhost:3000/api/list/usuarios');
-      const result = await response.json();
-      console.log(result);
-    }
-    buscaLivro();
-  }, [])
+    carregarLivros();
+  }, []);
+
   return (
-    <>
-      <h1>Teste</h1>
-    </>
+    <div style={{ padding: 20 }}>
+      <h1>📚 Biblioteca</h1>
+
+      <button onClick={carregarLivros}>Atualizar</button>
+
+      <ul>
+        {livros.map((livro) => (
+          <li key={livro.id}>
+            <strong>{livro.titulo}</strong> - {livro.autor}  
+            ({livro.qtdEmprestados}/{livro.quantidade})
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
